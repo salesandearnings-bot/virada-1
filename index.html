@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>html{-webkit-text-size-adjust:100%}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Você é o ganhador</title>
-<meta name="claude:search" content="Gerador de 6 números aleatórios de 1 a 60 inspirado na Mega da Virada. A pessoa paga uma vez R$ 8,99 (pagamento de teste), libera os números e aperta o botão Você é o ganhador quantas vezes quiser. Tem contagem de dias, horas, minutos e segundos para a virada do ano e histórico dos últimos sorteios. Visual preto com bolas e botão dourados.">
+<meta name="claude:search" content="Ferramenta digital que gera seis números aleatórios de 1 a 60. Os números são aleatórios e não representam previsão nem garantia de premiação.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Archivo:wght@400;500;700&display=swap">
 <style>
@@ -153,7 +153,7 @@
         <button class="btn primary" id="payOk" type="button">Pagar R$ 8,99</button>
         <button class="btn" id="payNo" type="button">Cancelar</button>
       </div>
-      <p class="fine">Pagamento de teste: nenhuma cobrança real é feita e nenhum dado de cartão é pedido.</p>
+      <p class="fine">Você será direcionado ao checkout da plataforma de pagamento para concluir sua compra.</p>
     </div>
 
     <div class="tools">
@@ -173,7 +173,7 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var KEY = "voce-e-o-ganhador";
+  var KEY = "voce-e-o-ganhador-v2";
   var LOCKED_MSG = "Seus 6 números da sorte estão esperando por você.";
 
   var state = { paid: false, history: [] };
@@ -223,9 +223,9 @@
     if (state.paid) { draw(); } else { $("pay").hidden = false; }
   }
   function pay() {
-    state.paid = true; save(); $("pay").hidden = true; render();
-    status("Pagamento aprovado. Números liberados!");
-    draw();
+    // Etapa 1: encaminha para o checkout hospedado. A liberação do gerador
+    // será implementada depois, com confirmação real do pagamento no servidor.
+    window.location.assign("https://comprasegura.org.ua/c/b80593320a");
   }
 
   function draw() {
