@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>html{-webkit-text-size-adjust:100%}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Você é o ganhador</title>
+<meta name="claude:search" content="Gerador de 6 números aleatórios de 1 a 60 inspirado na Mega da Virada. A pessoa paga uma vez R$ 8,99 (pagamento de teste), libera os números e aperta o botão Você é o ganhador quantas vezes quiser. Tem contagem de dias, horas, minutos e segundos para a virada do ano e histórico dos últimos sorteios. Visual preto com bolas e botão dourados.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Archivo:wght@400;500;700&display=swap">
+<style>
+  /* Layout: coluna única estreita. Fundo preto quente com brilho dourado no topo, bilhete com borda dourada, botão dourado como único ponto de ação. */
+  :root {
+    --bg: #0b0a07;
+    --card: #14120c;
+    --card-2: #1d1a10;
+    --fg: #f7f1dc;
+    --on-gold: #1a1300;
+    --gold: #f6c21b;
+    --gold-hi: #ffe27a;
+    --gold-deep: #c8940a;
+    --line: rgba(247, 241, 220, 0.16);
+    --muted: rgba(247, 241, 220, 0.62);
+    --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+    --body: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: radial-gradient(90% 45% at 50% 0%, rgba(246, 194, 27, 0.20) 0%, rgba(246, 194, 27, 0) 70%), var(--bg);
+    color: var(--fg);
+    font-family: var(--body);
+    font-size: 16px;
+    line-height: 1.5;
+    min-height: 100vh;
+    padding-block: 22px 56px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; }
+  .brand { min-width: 0; }
+  h1 { margin: 2px 0 0; font-family: var(--display); font-weight: 900; font-size: clamp(42px, 12vw, 74px); line-height: 0.92; letter-spacing: 0.01em; text-transform: uppercase; text-wrap: balance; }
+  h1 span { color: var(--gold); text-shadow: 0 0 28px rgba(246, 194, 27, 0.45); }
+  .count { display: flex; gap: 8px; }
+  .count div { border: 1px solid var(--gold-deep); background: var(--card); border-radius: 6px; padding: 6px 10px; text-align: center; min-width: 62px; }
+  .count b { display: block; font-family: var(--display); font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--gold-hi); }
+  .count i { font-style: normal; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .cap { font-size: 12px; color: var(--muted); width: 100%; margin: -4px 0 0; }
+
+  .ticket { background: linear-gradient(180deg, var(--card-2), var(--card)); border: 2px solid var(--gold); border-radius: 14px; padding: 22px 20px 24px; box-shadow: 0 0 0 6px rgba(246, 194, 27, 0.08), 0 24px 70px rgba(246, 194, 27, 0.18); }
+  .ticket-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .ticket-top h2 { margin: 0; font-family: var(--display); font-size: 26px; text-transform: uppercase; letter-spacing: 0.03em; }
+  .tag { font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; border: 1px solid var(--gold); color: var(--gold-hi); border-radius: 999px; padding: 2px 12px; }
+  .tag.on { background: var(--gold); color: var(--on-gold); }
+  .perf { border: 0; border-top: 2px dashed var(--gold); opacity: 0.35; margin: 18px 0; }
+  .balls { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .ball {
+    aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+    font-family: var(--display); font-weight: 900; font-size: clamp(30px, 8vw, 46px); font-variant-numeric: tabular-nums;
+    color: var(--on-gold);
+    background: radial-gradient(circle at 32% 28%, #fff6c4 0%, var(--gold) 40%, var(--gold-deep) 100%);
+    box-shadow: inset 0 -5px 10px rgba(120, 78, 0, 0.4), 0 0 22px rgba(246, 194, 27, 0.35);
+  }
+  .ball.empty { background: transparent; border: 2px dashed rgba(246, 194, 27, 0.45); box-shadow: none; color: rgba(246, 194, 27, 0.6); }
+  .ball.spin { animation: wob 0.16s linear infinite; }
+  .ball.pop { animation: pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1); }
+  @keyframes wob { 0% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-3px) rotate(3deg); } 100% { transform: translateY(0) rotate(-3deg); } }
+  @keyframes pop { 0% { transform: scale(0.4); } 100% { transform: scale(1); } }
+  .status { min-height: 24px; margin: 14px 0 0; font-weight: 500; text-align: center; color: var(--muted); }
+  .status.win { font-weight: 700; color: var(--gold-hi); }
+
+  .cta {
+    display: block; width: 100%; margin-top: 12px; border: 0; cursor: pointer;
+    font-family: var(--display); font-weight: 900; font-size: clamp(28px, 7.5vw, 40px); letter-spacing: 0.04em; text-transform: uppercase;
+    color: var(--on-gold); background: linear-gradient(180deg, var(--gold-hi), var(--gold) 55%, var(--gold-deep));
+    padding: 14px 16px 12px; border-radius: 10px; box-shadow: 0 6px 0 #7a5700, 0 0 34px rgba(246, 194, 27, 0.4);
+    transition: transform 0.08s, box-shadow 0.08s;
+    animation: glow 2.4s ease-in-out infinite;
+  }
+  @keyframes glow { 0%, 100% { box-shadow: 0 6px 0 #7a5700, 0 0 22px rgba(246, 194, 27, 0.30); } 50% { box-shadow: 0 6px 0 #7a5700, 0 0 44px rgba(246, 194, 27, 0.65); } }
+  .cta:hover { filter: brightness(1.06); }
+  .cta:active { transform: translateY(4px); box-shadow: 0 2px 0 #7a5700, 0 0 24px rgba(246, 194, 27, 0.4); animation: none; }
+  .cta:disabled { opacity: 0.6; cursor: wait; animation: none; }
+  button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  button:focus-visible { outline: 3px solid var(--gold-hi); outline-offset: 3px; }
+
+  .pay { margin-top: 14px; border: 1px solid var(--gold); border-radius: 10px; padding: 16px; background: var(--card); }
+  .pay h3 { margin: 0 0 4px; font-family: var(--display); font-size: 26px; text-transform: uppercase; color: var(--gold-hi); }
+  .pay p { margin: 4px 0; }
+  .pay .row { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--line); padding: 6px 0; }
+  .pay .row b { color: var(--gold-hi); }
+  .pay .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .btn { font: 700 15px var(--body); padding: 11px 16px; border-radius: 8px; border: 1px solid var(--gold-deep); cursor: pointer; background: transparent; color: var(--fg); }
+  .btn.primary { background: var(--gold); color: var(--on-gold); border-color: var(--gold); }
+  .btn:hover { filter: brightness(1.2); }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .fine { font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+  .tools { display: flex; justify-content: flex-end; margin-top: 16px; }
+
+  section.panel { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 18px; }
+  section.panel h2 { margin: 0 0 10px; font-family: var(--display); font-size: 26px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--gold); }
+  .hist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .hist li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .hist li:last-child { border-bottom: 0; }
+  .hist .when { font-size: 12px; color: var(--muted); min-width: 44px; font-variant-numeric: tabular-nums; }
+  .dots { display: flex; flex-wrap: wrap; gap: 6px; }
+  .dots span { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: var(--on-gold); font-family: var(--display); font-weight: 900; font-size: 19px; font-variant-numeric: tabular-nums; }
+  .empty-note { color: var(--muted); margin: 0; }
+  canvas#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; }
+
+  @media (max-width: 560px) {
+    .balls { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) { .ball.spin, .ball.pop, .cta { animation: none; } .cta { transition: none; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>Você é o <span>ganhador</span></h1>
+    </div>
+    <div class="count" aria-label="Tempo até a virada do ano">
+      <div><b id="cd">--</b><i>dias</i></div>
+      <div><b id="ch">--</b><i>horas</i></div>
+      <div><b id="cm">--</b><i>min</i></div>
+      <div><b id="cs">--</b><i>seg</i></div>
+    </div>
+    <p class="cap">Contagem até 1º de janeiro de 2027 (horário do seu aparelho).</p>
+  </header>
+
+  <main class="ticket">
+    <div class="ticket-top">
+      <h2>Seu bilhete da virada</h2>
+      <span class="tag" id="tag">R$ 8,99 · pagamento único</span>
+    </div>
+    <hr class="perf">
+    <div class="balls" id="balls" aria-live="polite"></div>
+    <p class="status" id="status">Seus 6 números da sorte estão esperando por você.</p>
+
+    <button class="cta" id="go" type="button">Você é o ganhador</button>
+
+    <div class="pay" id="pay" hidden>
+      <h3>Libere seus números da sorte</h3>
+      <div class="row"><span>Acesso ao gerador</span><b>R$ 8,99</b></div>
+      <div class="row"><span>Cobrança</span><b>uma única vez</b></div>
+      <p>Depois de pagar, você sorteia quantas vezes quiser, sem pagar de novo.</p>
+      <div class="actions">
+        <button class="btn primary" id="payOk" type="button">Pagar R$ 8,99</button>
+        <button class="btn" id="payNo" type="button">Cancelar</button>
+      </div>
+      <p class="fine">Pagamento de teste: nenhuma cobrança real é feita e nenhum dado de cartão é pedido.</p>
+    </div>
+
+    <div class="tools">
+      <button class="btn" id="copy" type="button" disabled>Copiar números</button>
+    </div>
+  </main>
+
+  <section class="panel">
+    <h2>Seus últimos sorteios</h2>
+    <ul class="hist" id="hist"></ul>
+    <p class="empty-note" id="histEmpty">Nenhum sorteio ainda. O primeiro aparece aqui.</p>
+  </section>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var KEY = "voce-e-o-ganhador";
+  var LOCKED_MSG = "Seus 6 números da sorte estão esperando por você.";
+
+  var state = { paid: false, history: [] };
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (saved && typeof saved === "object") state = { paid: !!saved.paid, history: Array.isArray(saved.history) ? saved.history : [] };
+  } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  if (location.hash === "#reiniciar") { state = { paid: false, history: [] }; save(); }
+
+  var pad = function (n) { return n < 10 ? "0" + n : "" + n; };
+  var ballsEl = $("balls"), busy = false, current = null;
+  for (var i = 0; i < 6; i++) { var b = document.createElement("div"); b.className = "ball empty"; b.textContent = "?"; ballsEl.appendChild(b); }
+  var balls = Array.prototype.slice.call(ballsEl.children);
+
+  function rnd(n) { // inteiro de 0 a n-1, sem viés
+    var a = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n;
+    do { crypto.getRandomValues(a); } while (a[0] >= lim);
+    return a[0] % n;
+  }
+  function pick() {
+    var pool = [], out = [];
+    for (var n = 1; n <= 60; n++) pool.push(n);
+    for (var k = 0; k < 6; k++) out.push(pool.splice(rnd(pool.length), 1)[0]);
+    return out.sort(function (a, b) { return a - b; });
+  }
+
+  function status(msg, win) { var s = $("status"); s.textContent = msg; s.className = "status" + (win ? " win" : ""); }
+
+  function render() {
+    var tag = $("tag");
+    if (state.paid) { tag.textContent = "Números liberados"; tag.className = "tag on"; }
+    else { tag.textContent = "R$ 8,99 · pagamento único"; tag.className = "tag"; }
+    var ul = $("hist"); ul.innerHTML = "";
+    state.history.slice(0, 8).forEach(function (h) {
+      var li = document.createElement("li");
+      var w = document.createElement("span"); w.className = "when"; w.textContent = h.t;
+      var d = document.createElement("div"); d.className = "dots";
+      h.n.forEach(function (x) { var s = document.createElement("span"); s.textContent = pad(x); d.appendChild(s); });
+      li.appendChild(w); li.appendChild(d); ul.appendChild(li);
+    });
+    $("histEmpty").hidden = state.history.length > 0;
+  }
+
+  function onGo() {
+    if (busy) return;
+    if (state.paid) { draw(); } else { $("pay").hidden = false; }
+  }
+  function pay() {
+    state.paid = true; save(); $("pay").hidden = true; render();
+    status("Pagamento aprovado. Números liberados!");
+    draw();
+  }
+
+  function draw() {
+    busy = true; $("go").disabled = true; $("copy").disabled = true;
+    var nums = pick(); current = nums;
+    balls.forEach(function (el) { el.className = "ball spin"; el.textContent = pad(1 + rnd(60)); });
+    status("Sorteando...");
+    var shuffle = reduce ? null : setInterval(function () {
+      balls.forEach(function (el) { if (el.classList.contains("spin")) el.textContent = pad(1 + rnd(60)); });
+    }, 70);
+    var reveal = function (idx) {
+      if (idx >= 6) { finish(shuffle, nums); return; }
+      balls[idx].className = "ball pop"; balls[idx].textContent = pad(nums[idx]);
+      setTimeout(function () { reveal(idx + 1); }, reduce ? 0 : 420);
+    };
+    setTimeout(function () { reveal(0); }, reduce ? 0 : 1400);
+  }
+  function finish(shuffle, nums) {
+    if (shuffle) clearInterval(shuffle);
+    var now = new Date();
+    state.history.unshift({ t: pad(now.getHours()) + ":" + pad(now.getMinutes()), n: nums });
+    state.history = state.history.slice(0, 20);
+    save(); render();
+    status("Seus números: " + nums.map(pad).join(" · ") + ". Você é o ganhador!", true);
+    busy = false; $("go").disabled = false; $("copy").disabled = false;
+    if (!reduce) confetti();
+  }
+
+  $("go").addEventListener("click", onGo);
+  $("payOk").addEventListener("click", pay);
+  $("payNo").addEventListener("click", function () { $("pay").hidden = true; });
+  $("copy").addEventListener("click", function () {
+    if (!current) return;
+    var txt = current.map(pad).join(" - ");
+    var done = function () { $("copy").textContent = "Copiado!"; setTimeout(function () { $("copy").textContent = "Copiar números"; }, 1500); };
+    try { navigator.clipboard.writeText(txt).then(done, function () { status("Não consegui copiar. Seus números: " + txt, false); }); }
+    catch (e) { status("Não consegui copiar. Seus números: " + txt, false); }
+  });
+
+  function tick() {
+    var ms = new Date(2027, 0, 1, 0, 0, 0) - new Date();
+    if (ms < 0) ms = 0;
+    var m = Math.floor(ms / 60000);
+    $("cd").textContent = Math.floor(m / 1440);
+    $("ch").textContent = pad(Math.floor((m % 1440) / 60));
+    $("cm").textContent = pad(m % 60);
+    $("cs").textContent = pad(Math.floor(ms / 1000) % 60);
+  }
+  tick(); setInterval(tick, 1000);
+
+  function confetti() {
+    var c = $("fx"), x = c.getContext("2d"), W = c.width = innerWidth, H = c.height = innerHeight;
+    var cols = ["#f6c21b", "#fff4c2", "#ffe27a", "#c8940a"], p = [];
+    for (var i = 0; i < 110; i++) p.push({ x: W / 2 + (Math.random() - 0.5) * 120, y: H * 0.55, vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 13 - 4, s: 4 + Math.random() * 6, r: Math.random() * 6, c: cols[i % 4] });
+    var f = 0;
+    (function step() {
+      x.clearRect(0, 0, W, H);
+      p.forEach(function (q) { q.vy += 0.34; q.x += q.vx; q.y += q.vy; q.r += 0.2; x.save(); x.translate(q.x, q.y); x.rotate(q.r); x.fillStyle = q.c; x.fillRect(-q.s / 2, -q.s / 4, q.s, q.s / 2); x.restore(); });
+      if (++f < 110) requestAnimationFrame(step); else x.clearRect(0, 0, W, H);
+    })();
+  }
+
+  if (state.history.length) {
+    current = state.history[0].n; $("copy").disabled = false;
+    balls.forEach(function (el, i) { el.className = "ball"; el.textContent = pad(current[i]); });
+    status(state.paid ? "Números liberados. Aperte quando quiser sortear de novo." : LOCKED_MSG);
+  } else if (state.paid) { status("Números liberados. Aperte o botão para sortear."); }
+  render();
+})();
+</script>
+
+</body>
+</html>
